@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seu Lugar no Brasil — Calculadora de Classe Social ABEP 2026</title>
+<meta name="description" content="Descubra sua classe social segundo o Critério Brasil ABEP 2026. Compare com sua região e veja onde você está na pirâmide social brasileira.">
+<meta property="og:title" content="Seu Lugar no Brasil — Calculadora de Classe Social">
+<meta property="og:description" content="Descubra sua classe social ABEP 2026 e veja como você se compara com o restante do Brasil.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jcrjuliano.github.io/seu-lugar-no-brasil/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇧🇷</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green:  #00C48C;
+    --yellow: #FFD23F;
+    --blue:   #1A1F5E;
+    --dark:   #0D0F1A;
+    --card:   #151828;
+    --border: rgba(255,255,255,0.08);
+    --text:   #F0F2FF;
+    --muted:  rgba(240,242,255,0.5);
+    --radius: 20px;
+    --class-A:  #FFD700;
+    --class-B1: #C0C0C0;
+    --class-B2: #4FC3F7;
+    --class-C1: #81C784;
+    --class-C2: #FFB74D;
+    --class-DE: #EF9A9A;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  .screen { display: none; min-height: 100dvh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-10px); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pop {
+    0%   { transform: scale(0.5); opacity: 0; }
+    70%  { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes shimmer {
+    0%   { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+
+  .fade-up { animation: fadeUp 0.5s ease both; }
+  .fade-up-1 { animation: fadeUp 0.5s 0.1s ease both; }
+  .fade-up-2 { animation: fadeUp 0.5s 0.2s ease both; }
+  .fade-up-3 { animation: fadeUp 0.5s 0.3s ease both; }
+
+  /* ════════════════════════
+     SCREEN 1 — HOME
+  ════════════════════════ */
+  #home {
+    padding: 0;
+    background: radial-gradient(ellipse at 20% 20%, rgba(0,196,140,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(26,31,94,0.6) 0%, transparent 60%),
+                var(--dark);
+  }
+
+  .home-inner {
+    max-width: 480px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 48px 20px 40px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .home-flag {
+    font-size: 52px;
+    display: block;
+    animation: float 3s ease-in-out infinite;
+    margin-bottom: 20px;
+  }
+
+  .home-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 8vw, 2.8rem);
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(135deg, var(--green) 0%, #00e5a6 50%, var(--yellow) 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 4s linear infinite;
+    margin-bottom: 12px;
+  }
+
+  .home-subtitle {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 300;
+    margin-bottom: 36px;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .card-main {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, rgba(0,196,140,0.2) 0%, rgba(0,196,140,0.05) 100%);
+    border: 1px solid rgba(0,196,140,0.3);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-main::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,196,140,0.15), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .card-main:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,196,140,0.2); }
+  .card-main:hover::before { opacity: 1; }
+  .card-main:active { transform: translateY(0); }
+
+  .card-icon { font-size: 32px; margin-bottom: 12px; display: block; }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 6px;
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  .card-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--green);
+    color: #0D0F1A;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 10px 20px;
+    border-radius: 100px;
+    transition: background 0.2s, gap 0.2s;
+  }
+
+  .card-main:hover .card-cta { background: #00e5a6; gap: 12px; }
+
+  .card-info {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .card-info-icon { font-size: 22px; margin-bottom: 8px; display: block; }
+  .card-info-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .card-info-text { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  .home-footer {
+    padding: 16px 20px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+
+  .home-footer a { color: var(--green); text-decoration: none; }
+  .home-footer a:hover { text-decoration: underline; }
+
+  /* ════════════════════════
+     SCREEN 2 — QUIZ
+  ════════════════════════ */
+  #quiz { background: var(--dark); }
+
+  .quiz-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(13,15,26,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+  }
+
+  .quiz-header-row {
+    max-width: 480px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 56px;
+  }
+
+  .btn-back {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+  }
+
+  .btn-back:hover { background: var(--card); border-color: rgba(255,255,255,0.2); }
+
+  .quiz-title {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    text-align: center;
+  }
+
+  .quiz-counter {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green);
+    min-width: 36px;
+    text-align: right;
+  }
+
+  .progress-bar-wrap {
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    width: 100%;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), #00e5a6);
+    transition: width 0.4s ease;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .quiz-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 20px 48px;
+  }
+
+  .quiz-body-inner {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .question-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 10px;
+  }
+
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.25rem, 5vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .question-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  /* Options */
+  .options-grid {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .options-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  .options-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+
+  .option-btn {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.18s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn:hover { border-color: rgba(0,196,140,0.5); background: rgba(0,196,140,0.05); }
+
+  .option-btn.selected {
+    background: rgba(0,196,140,0.15);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .option-btn .opt-icon { font-size: 20px; display: block; margin-bottom: 6px; }
+  .option-btn .opt-label { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; font-weight: 400; }
+
+  /* Select */
+  .select-wrap { position: relative; margin-bottom: 20px; }
+
+  .select-wrap select {
+    width: 100%;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 48px 16px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    appearance: none;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .select-wrap select:focus { border-color: var(--green); }
+  .select-wrap select.has-value { border-color: var(--green); }
+
+  .select-wrap::after {
+    content: '▾';
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  /* Income confirm button */
+  .btn-continue-income {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    background: var(--green);
+    color: #0D0F1A;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: background 0.2s;
+  }
+  .btn-continue-income:hover { background: #00e5a6; }
+
+  /* Income */
+  .income-wrap { position: relative; margin-bottom: 20px; }
+
+  .income-prefix {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--green);
+    pointer-events: none;
+  }
+
+  .income-wrap input {
+    width: 100%;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 16px 16px 52px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .income-wrap input:focus { border-color: var(--green); }
+  .income-skip { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .income-skip a { color: var(--muted); cursor: pointer; text-decoration: underline; }
+  .income-skip a:hover { color: var(--text); }
+
+  /* Hint — inline, discrete */
+  .hint-inline {
+    font-size: 12px;
+    color: rgba(240,242,255,0.3);
+    line-height: 1.5;
+    margin-top: -8px;
+    margin-bottom: 20px;
+    padding-left: 2px;
+  }
+
+  /* ════════════════════════
+     SCREEN 3 — RESULT
+  ════════════════════════ */
+  #result {
+    background: radial-gradient(ellipse at 50% 0%, rgba(0,196,140,0.1) 0%, transparent 50%),
+                var(--dark);
+    padding-bottom: 60px;
+  }
+
+  .result-inner {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 24px 20px;
+  }
+
+  /* Hero */
+  .result-hero {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    text-align: center;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; left: 50%; transform: translateX(-50%);
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.15;
+  }
+
+  .result-brand {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .class-badge {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    margin: 0 auto 16px;
+    animation: pop 0.6s 0.2s cubic-bezier(0.34,1.56,0.64,1) both;
+    position: relative;
+    z-index: 1;
+  }
+
+  .class-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .class-desc {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  .score-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .score-pts {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .score-max { font-size: 14px; color: var(--muted); }
+
+  .next-class-hint {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--yellow);
+    background: rgba(255,210,63,0.1);
+    border-radius: 100px;
+    padding: 6px 14px;
+    display: inline-block;
+  }
+
+  /* Stats grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+
+  .stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+  /* Pyramid */
+  .pyramid-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .card-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .pyramid-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .pyramid-label {
+    font-size: 13px;
+    font-weight: 600;
+    width: 28px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .pyramid-bar-wrap {
+    flex: 1;
+    height: 28px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .pyramid-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    width: 0%;
+    transition: width 1s ease;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(0,0,0,0.7);
+    white-space: nowrap;
+  }
+
+  .pyramid-bar-row.current .pyramid-bar-fill {
+    outline: 2px solid var(--yellow);
+    outline-offset: 1px;
+  }
+
+  .pyramid-pct {
+    font-size: 12px;
+    color: var(--muted);
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .you-tag {
+    font-size: 10px;
+    background: var(--yellow);
+    color: #0D0F1A;
+    padding: 2px 7px;
+    border-radius: 100px;
+    font-weight: 700;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* Regional */
+  .regional-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .regional-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .regional-sub { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+
+  .regional-class-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .regional-class-row:last-child { border-bottom: none; }
+  .regional-class-row.current-class { color: var(--green); font-weight: 600; }
+
+  /* Divergence card */
+  .divergence-card {
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  .divergence-card.show { display: block; }
+
+  .divergence-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .divergence-text { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* Insights */
+  .insight-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .insight-text {
+    font-size: 14px;
+    color: rgba(240,242,255,0.8);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .next-steps-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .step-item:last-child { border-bottom: none; }
+  .step-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); margin-top: 6px; flex-shrink: 0; }
+
+  /* Actions */
+  .actions-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .btn-share {
+    flex: 1;
+    padding: 14px;
+    border-radius: 14px;
+    border: none;
+    background: var(--green);
+    color: #0D0F1A;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.2s;
+  }
+
+  .btn-share:hover { background: #00e5a6; }
+
+  .btn-retry {
+    padding: 14px 20px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-retry:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+
+  /* Attribution */
+  .attribution {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .attribution a { color: var(--green); text-decoration: none; }
+  .attribution a:hover { text-decoration: underline; }
+
+  /* Copy toast */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--green);
+    color: #0D0F1A;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 100px;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 100;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════ SCREEN: HOME ════════ -->
+<div id="home" class="screen active">
+  <div class="home-inner">
+    <span class="home-flag fade-up">🇧🇷</span>
+    <h1 class="home-title fade-up-1">Seu Lugar no Brasil</h1>
+    <p class="home-subtitle fade-up-2">Descubra sua classe social pelo Critério Brasil ABEP 2026 e compare com sua região e o restante do país.</p>
+
+    <div class="cards-grid fade-up-3">
+      <div class="card-main" onclick="startQuiz()">
+        <span class="card-icon">🧮</span>
+        <div class="card-label">Ferramenta</div>
+        <div class="card-title">Calculadora de Classe Social</div>
+        <span class="card-cta">Começar agora →</span>
+      </div>
+
+      <div class="card-info">
+        <span class="card-info-icon">📊</span>
+        <div class="card-info-title">ABEP 2026</div>
+        <div class="card-info-text">Critério oficial usado por institutos de pesquisa e empresas no Brasil.</div>
+      </div>
+
+      <div class="card-info">
+        <span class="card-info-icon">🗺️</span>
+        <div class="card-info-title">Todo o Brasil</div>
+        <div class="card-info-text">Compare com sua região metropolitana, macrorregião e o país.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="home-footer">
+    Fonte: <a href="https://www.abep.org/criterio-brasil" target="_blank" rel="noopener">ABEP — Critério Brasil 2026</a>
+    &nbsp;·&nbsp;
+    por <a href="https://instagram.com/julianorosa.dev" target="_blank" rel="noopener">@julianorosa.dev</a>
+  </footer>
+</div>
+
+<!-- ════════ SCREEN: QUIZ ════════ -->
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-header-row">
+      <button class="btn-back" onclick="goBack()" aria-label="Voltar">←</button>
+      <div class="quiz-title" id="quiz-title">Calculadora de Classe Social</div>
+      <div class="quiz-counter" id="quiz-counter">1/11</div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="quiz-body">
+    <div class="quiz-body-inner" id="quiz-content"></div>
+  </div>
+
+
+</div>
+
+<!-- ════════ SCREEN: RESULT ════════ -->
+<div id="result" class="screen">
+  <div class="result-inner" id="result-content"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ Copiado!</div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════
+
+const STATES = [
+  ['AC','Acre'],['AL','Alagoas'],['AP','Amapá'],['AM','Amazonas'],['BA','Bahia'],
+  ['CE','Ceará'],['DF','Distrito Federal'],['ES','Espírito Santo'],['GO','Goiás'],
+  ['MA','Maranhão'],['MT','Mato Grosso'],['MS','Mato Grosso do Sul'],['MG','Minas Gerais'],
+  ['PA','Pará'],['PB','Paraíba'],['PR','Paraná'],['PE','Pernambuco'],['PI','Piauí'],
+  ['RJ','Rio de Janeiro'],['RN','Rio Grande do Norte'],['RS','Rio Grande do Sul'],
+  ['RO','Rondônia'],['RR','Roraima'],['SC','Santa Catarina'],['SP','São Paulo'],
+  ['SE','Sergipe'],['TO','Tocantins']
+];
+
+const SCORES = {
+  automoveis:        [0,4,8,10,11],
+  geladeiras:        [0,6,10,12,13],
+  microcomputadores: [0,6,11,13,15],
+  banheiros:         [0,9,15,19,20],
+  lavadora_loucas:   [0,5],
+  lavadora_roupas:   [0,6],
+  microondas:        [0,7],
+  agua_encanada:     [0,10],
+  servico_domestico: [0,5],
+  escolaridade:      [0,3,4,5,6,6,8]
+};
+
+const CLASS_CUTS = [
+  { cls:'A',  min:73, max:100 },
+  { cls:'B1', min:66, max:72  },
+  { cls:'B2', min:55, max:65  },
+  { cls:'C1', min:46, max:54  },
+  { cls:'C2', min:35, max:45  },
+  { cls:'DE', min:0,  max:34  }
+];
+
+const CLASS_COLOR = { A:'#FFD700', B1:'#C0C0C0', B2:'#4FC3F7', C1:'#81C784', C2:'#FFB74D', DE:'#EF9A9A' };
+
+const NATIONAL = { A:3.6, B1:4.9, B2:15.1, C1:21.2, C2:28.1, DE:27.1 };
+
+const MACROREGION = {
+  Sudeste:     { A:4.4, B1:6.3, B2:19.0, C1:25.1, C2:28.3, DE:16.9 },
+  Sul:         { A:4.9, B1:6.7, B2:20.3, C1:28.6, C2:27.9, DE:11.6 },
+  Nordeste:    { A:1.5, B1:2.0, B2:7.5,  C1:13.2, C2:27.5, DE:48.3 },
+  'Centro-Oeste': { A:6.1, B1:6.2, B2:18.2, C1:21.2, C2:29.1, DE:19.2 },
+  Norte:       { A:0.8, B1:1.5, B2:6.7,  C1:12.4, C2:29.6, DE:49.0 }
+};
+
+const RM_DATA = {
+  RS: { name:'Porto Alegre',   data:{ A:5.6, B1:6.3, B2:19.4, C1:29.0, C2:28.1, DE:11.6 } },
+  PR: { name:'Curitiba',      data:{ A:7.7, B1:9.2, B2:22.7, C1:29.9, C2:22.5, DE:8.0  } },
+  SP: { name:'São Paulo',     data:{ A:5.1, B1:7.6, B2:22.3, C1:27.6, C2:28.2, DE:9.2  } },
+  RJ: { name:'Rio de Janeiro',data:{ A:5.0, B1:6.3, B2:16.6, C1:21.8, C2:28.4, DE:21.9 } },
+  MG: { name:'Belo Horizonte',data:{ A:6.7, B1:8.8, B2:21.5, C1:24.2, C2:23.2, DE:15.6 } },
+  DF: { name:'Brasília',      data:{ A:17.4,B1:13.1,B2:22.4, C1:21.2, C2:17.7, DE:8.2  } },
+  BA: { name:'Salvador',      data:{ A:4.2, B1:4.6, B2:12.4, C1:18.3, C2:29.5, DE:31.0 } },
+  PE: { name:'Recife',        data:{ A:2.8, B1:3.1, B2:9.7,  C1:16.1, C2:30.6, DE:37.7 } },
+  CE: { name:'Fortaleza',     data:{ A:3.9, B1:4.0, B2:12.5, C1:16.6, C2:31.2, DE:31.8 } }
+};
+
+const STATE_MACRO = {
+  AC:'Norte', AL:'Nordeste', AP:'Norte', AM:'Norte', BA:'Nordeste',
+  CE:'Nordeste', DF:'Centro-Oeste', ES:'Sudeste', GO:'Centro-Oeste',
+  MA:'Nordeste', MT:'Centro-Oeste', MS:'Centro-Oeste', MG:'Sudeste',
+  PA:'Norte', PB:'Nordeste', PR:'Sul', PE:'Nordeste', PI:'Nordeste',
+  RJ:'Sudeste', RN:'Nordeste', RS:'Sul', RO:'Norte', RR:'Norte',
+  SC:'Sul', SP:'Sudeste', SE:'Nordeste', TO:'Norte'
+};
+
+const INCOME_AVG = { A:28331.26, B1:13636.18, B2:7874.72, C1:4526.88, C2:2648.30, DE:1177.55 };
+
+const EDITORIAL = {
+  A: {
+    desc: 'Alta renda. Você está entre os brasileiros com maior poder aquisitivo.',
+    insight: 'Patrimônio e padrão de vida no topo da pirâmide social. Foco em proteção patrimonial, diversificação e legado.',
+    steps: ['Previdência privada e planejamento sucessório','Renda variável, FIIs e diversificação internacional','Seguros de vida e patrimoniais','Consultoria financeira especializada','Doações e impacto social']
+  },
+  B1: {
+    desc: 'Renda média-alta. Estabilidade e potencial real de crescimento.',
+    insight: 'Você tem condições reais de construir patrimônio sólido. O foco agora é acelerar o crescimento.',
+    steps: ['Maximizar aportes em Tesouro/CDB/fundos','Previdência PGBL/VGBL com benefício fiscal','Revisar coberturas de seguros','Planejar imóvel ou renda passiva','Monitorar evolução de classe e patrimônio']
+  },
+  B2: {
+    desc: 'Renda média. Base para investir com consistência.',
+    insight: 'Faixa de transição. Com disciplina financeira, a classe B1 está ao alcance em poucos anos.',
+    steps: ['Reserva de emergência de 6 meses','Começar a investir valores pequenos e constantes','Tesouro Selic como ponto de entrada','Cortar supérfluos e renegociar contratos','Qualificação profissional para aumento de renda']
+  },
+  C1: {
+    desc: 'Classe média baixa. Com organização, avanço significativo é possível.',
+    insight: 'A nova classe média brasileira em crescimento. Organização financeira muda a trajetória.',
+    steps: ['Montar um orçamento mensal detalhado','Evitar parcelamentos e cheque especial','Construir reserva de emergência (comece com R$ 1.000)','Educação financeira gratuita (YouTube, podcasts)','Renda extra ou qualificação profissional']
+  },
+  C2: {
+    desc: 'Renda moderada. Foco em estabilidade e saída das dívidas.',
+    insight: '28% das famílias brasileiras estão nessa classe. Prioridade: eliminar dívidas e construir base financeira.',
+    steps: ['Listar todas as dívidas e priorizar as de juros maiores','Negociar com bancos e consultar Serasa Limpa Nome','Pesquisar benefícios sociais disponíveis','Cursos gratuitos (SENAI, SENAC, Pronatec)','Cada real poupado tem impacto enorme nessa faixa']
+  },
+  DE: {
+    desc: 'Renda baixa. Prioridade é acesso a direitos e aumento de renda.',
+    insight: 'Mudança começa com informação e acesso a direitos. Recursos disponíveis podem transformar a situação.',
+    steps: ['Verificar elegibilidade para Bolsa Família e outros benefícios','SENAI/SENAC/Pronatec — cursos gratuitos profissionalizantes','FGTS em situações elegíveis para saque','MEI como porta de entrada para formalização','Crédito consignado tem juros menores que rotativo']
+  }
+};
+
+const QUESTIONS = [
+  {
+    id: 'estado', type: 'state', num: null,
+    label: 'Localização',
+    text: 'Em qual estado você mora?',
+    sub: 'Usado para comparar com a distribuição regional.',
+    hint: 'Selecione o estado onde você e sua família residem atualmente.'
+  },
+  {
+    id: 'automoveis', type: 'qty', num: 1,
+    label: 'Bens do domicílio',
+    text: 'Quantos automóveis sua família tem?',
+    sub: 'Apenas para uso particular. Exclui táxis, fretes e uso misto.',
+    hint: 'Conte apenas veículos de uso particular da família. Não inclua carros de empresa usados para trabalho, táxis, ou veículos de frete.'
+  },
+  {
+    id: 'geladeiras', type: 'qty', num: 2,
+    label: 'Bens do domicílio',
+    text: 'Quantas geladeiras sua família tem?',
+    sub: 'Todas as portas contam igual. Freezer puro não conta.',
+    hint: 'Geladeiras de 1 e 2 portas contam da mesma forma. Freezer independente (sem geladeira) não deve ser contado.'
+  },
+  {
+    id: 'microcomputadores', type: 'qty', num: 3,
+    label: 'Bens do domicílio',
+    text: 'Quantos computadores/notebooks sua família tem?',
+    sub: 'PC, laptop, notebook, netbook. Sem tablet ou smartphone.',
+    hint: 'Conte computadores de mesa, laptops e notebooks. Tablets e smartphones não devem ser contados.'
+  },
+  {
+    id: 'banheiros', type: 'qty', num: 4,
+    label: 'Domicílio',
+    text: 'Quantos banheiros tem no domicílio?',
+    sub: 'Definido por vaso sanitário. Inclui suíte e banheiro de empregada.',
+    hint: 'Cada cômodo com vaso sanitário conta como um banheiro, incluindo suítes e banheiro de serviço. Banheiros coletivos de prédio não contam.'
+  },
+  {
+    id: 'lavadora_loucas', type: 'bool', num: 5,
+    label: 'Bens do domicílio',
+    text: 'Sua família tem máquina de lavar louças?',
+    sub: 'Funcionando ou com intenção de reparo em até 6 meses.',
+    hint: 'Máquina de lavar louças funcionando ou que esteja quebrada com intenção de consertar em até 6 meses.'
+  },
+  {
+    id: 'lavadora_roupas', type: 'bool', num: 6,
+    label: 'Bens do domicílio',
+    text: 'Sua família tem máquina de lavar roupas?',
+    sub: 'Automática ou semiautomática. Tanquinho NÃO conta.',
+    hint: 'Apenas máquinas automáticas ou semiautomáticas. Tanquinho (lavadora simples sem centrifugação automática) não deve ser contado.'
+  },
+  {
+    id: 'microondas', type: 'bool', num: 7,
+    label: 'Bens do domicílio',
+    text: 'Sua família tem micro-ondas?',
+    sub: 'Inclui forno com função micro-ondas.',
+    hint: 'Inclui fornos com dupla função (micro-ondas + forno elétrico combinado).'
+  },
+  {
+    id: 'agua_encanada', type: 'bool', num: 8,
+    label: 'Infraestrutura',
+    text: 'O domicílio tem água encanada pela rede pública?',
+    sub: 'Rede pública (SABESP, COPASA, etc.). Poço ou cisterna = Não.',
+    hint: 'Água proveniente de rede pública de distribuição (SABESP, COPASA, CAGECE, etc.). Água de poço, cisterna ou carro-pipa = responder Não.'
+  },
+  {
+    id: 'servico_domestico', type: 'bool', num: 9,
+    label: 'Serviços',
+    text: 'Sua família tem empregada doméstica mensalista?',
+    sub: 'Mensalista = 5 ou mais dias por semana. Diarista NÃO conta.',
+    hint: 'Apenas empregada doméstica que trabalha 5 ou mais dias por semana (mensalista). Diarista que vai 1, 2 ou 3 vezes por semana não deve ser contada.'
+  },
+  {
+    id: 'escolaridade', type: 'edu', num: 10,
+    label: 'Escolaridade',
+    text: 'Qual a escolaridade do chefe da família?',
+    sub: 'Chefe = quem mais contribui com a renda do domicílio.',
+    hint: 'O chefe do domicílio é a pessoa que mais contribui com a renda familiar. Considere o nível de ensino completo mais alto que essa pessoa concluiu.'
+  },
+  {
+    id: 'renda', type: 'income', num: null,
+    label: 'Opcional',
+    text: 'Qual a renda mensal total da família?',
+    sub: 'Soma de todas as pessoas do domicílio. Campo opcional — não afeta sua classe.',
+    hint: 'Some a renda de todos os moradores do domicílio. Esse dado não altera o cálculo da classe ABEP, mas permite comparar com a renda média da sua faixa.'
+  }
+];
+
+const EDU_OPTIONS = [
+  'Analfabeto / Fundamental I incompleto',
+  'Fundamental I completo / Fundamental II incompleto',
+  'Fundamental II completo / Médio incompleto',
+  'Médio completo / Superior incompleto',
+  'Superior completo',
+  'Pós-graduação (especialização)',
+  'Pós-graduação (mestrado/doutorado)'
+];
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let step = 0;
+let answers = {};
+let hintOpen = false;
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function startQuiz() {
+  step = 0;
+  answers = {};
+  showScreen('quiz');
+  renderStep();
+}
+
+function goBack() {
+  if (step === 0) {
+    showScreen('home');
+  } else {
+    step--;
+    renderStep();
+  }
+}
+
+function nextStep() {
+  const q = QUESTIONS[step];
+
+  // validate
+  if (q.type === 'income') {
+    // always allow (optional)
+  } else if (answers[q.id] === undefined || answers[q.id] === null) {
+    return;
+  }
+
+  if (step === QUESTIONS.length - 1) {
+    showResult();
+  } else {
+    step++;
+    renderStep();
+  }
+}
+
+// ══════════════════════════════════════════
+// RENDER QUIZ STEP
+// ══════════════════════════════════════════
+function renderStep() {
+  hintOpen = false;
+  const q = QUESTIONS[step];
+
+  // Counter — only for "real" questions (num not null)
+  const realQuestions = QUESTIONS.filter(x => x.num !== null);
+  const realIdx = realQuestions.indexOf(q);
+  const isOptional = q.num === null;
+
+  const counterEl = document.getElementById('quiz-counter');
+  if (isOptional) {
+    counterEl.textContent = 'Opcional';
+    counterEl.style.color = 'var(--muted)';
+  } else {
+    counterEl.textContent = `${realIdx + 1}/11`;
+    counterEl.style.color = 'var(--green)';
+  }
+
+  // Progress
+  const pct = (step / (QUESTIONS.length - 1)) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+
+  // Content
+  const container = document.getElementById('quiz-content');
+  container.innerHTML = '';
+  container.style.animation = 'none';
+  container.offsetHeight; // reflow
+  container.style.animation = '';
+  container.classList.add('fade-up');
+
+  let html = `
+    <div class="question-label">${q.label}</div>
+    <div class="question-text">${q.text}</div>
+    <div class="question-sub">${q.sub}</div>
+  `;
+
+  if (q.type === 'state') {
+    const selected = answers[q.id] || '';
+    html += `
+      <div class="select-wrap">
+        <select id="state-select" onchange="answers['${q.id}']=this.value; this.classList.add('has-value'); setTimeout(()=>nextStep(),180);" class="${selected ? 'has-value' : ''}">
+          <option value="">Selecione seu estado...</option>
+          ${STATES.map(([code, name]) => `<option value="${code}" ${selected === code ? 'selected' : ''}>${name}</option>`).join('')}
+        </select>
+      </div>
+    `;
+  } else if (q.type === 'qty') {
+    const labels = ['Nenhum','1','2','3','4 ou mais'];
+    const icons  = ['🚫','1️⃣','2️⃣','3️⃣','4️⃣'];
+    html += `<div class="options-grid cols-5">`;
+    labels.forEach((lbl, i) => {
+      const sel = answers[q.id] === i ? 'selected' : '';
+      html += `<button class="option-btn ${sel}" onclick="selectAnswer('${q.id}',${i})">
+        <span class="opt-icon">${icons[i]}</span>${lbl}
+      </button>`;
+    });
+    html += `</div>`;
+  } else if (q.type === 'bool') {
+    html += `<div class="options-grid cols-2">`;
+    [['Sim','✅',1],['Não','❌',0]].forEach(([lbl,icon,val]) => {
+      const sel = answers[q.id] === val ? 'selected' : '';
+      html += `<button class="option-btn ${sel}" onclick="selectAnswer('${q.id}',${val})">
+        <span class="opt-icon">${icon}</span>${lbl}
+      </button>`;
+    });
+    html += `</div>`;
+  } else if (q.type === 'edu') {
+    html += `<div class="options-grid">`;
+    EDU_OPTIONS.forEach((lbl, i) => {
+      const sel = answers[q.id] === i ? 'selected' : '';
+      html += `<button class="option-btn ${sel}" style="text-align:left;padding:14px 16px;" onclick="selectAnswer('${q.id}',${i})">${lbl}</button>`;
+    });
+    html += `</div>`;
+  } else if (q.type === 'income') {
+    const val = answers[q.id] || '';
+    html += `
+      <div class="income-wrap">
+        <span class="income-prefix">R$</span>
+        <input type="number" id="income-input" inputmode="numeric" placeholder="0" value="${val}"
+          oninput="answers['renda'] = parseFloat(this.value)||0;">
+      </div>
+      <button class="btn-continue-income" onclick="answers['renda']=parseFloat(document.getElementById('income-input').value)||0;nextStep()">Confirmar →</button>
+      <div class="income-skip">Campo opcional. <a onclick="answers['renda']=0;nextStep()">Pular →</a></div>
+    `;
+  }
+
+  // Inline hint — always visible, discrete
+  html += `<div class="hint-inline">${q.hint}</div>`;
+
+  container.innerHTML = html;
+}
+
+function selectAnswer(id, val) {
+  answers[id] = val;
+  // Small delay for the selected state to be visible before advancing
+  setTimeout(() => nextStep(), 180);
+}
+
+function toggleHint() {} // no-op, kept for safety
+
+// ══════════════════════════════════════════
+// CALCULATE
+// ══════════════════════════════════════════
+function calcPoints() {
+  let pts = 0;
+  const a = answers;
+  const clamp = (v, max) => Math.min(v, max);
+  pts += SCORES.automoveis[clamp(a.automoveis||0, 4)];
+  pts += SCORES.geladeiras[clamp(a.geladeiras||0, 4)];
+  pts += SCORES.microcomputadores[clamp(a.microcomputadores||0, 4)];
+  pts += SCORES.banheiros[clamp(a.banheiros||0, 4)];
+  pts += SCORES.lavadora_loucas[a.lavadora_loucas||0];
+  pts += SCORES.lavadora_roupas[a.lavadora_roupas||0];
+  pts += SCORES.microondas[a.microondas||0];
+  pts += SCORES.agua_encanada[a.agua_encanada||0];
+  pts += SCORES.servico_domestico[a.servico_domestico||0];
+  pts += SCORES.escolaridade[a.escolaridade||0];
+  return pts;
+}
+
+function getClass(pts) {
+  return CLASS_CUTS.find(c => pts >= c.min && pts <= c.max)?.cls || 'DE';
+}
+
+function getRegionalData(state) {
+  if (RM_DATA[state]) return { name: RM_DATA[state].name, data: RM_DATA[state].data, type: 'RM' };
+  const macro = STATE_MACRO[state] || 'Sudeste';
+  return { name: macro, data: MACROREGION[macro], type: 'Macrorregião' };
+}
+
+function getPercentBelow(cls) {
+  const order = ['A','B1','B2','C1','C2','DE'];
+  let pct = 0;
+  let found = false;
+  for (let i = order.length - 1; i >= 0; i--) {
+    if (order[i] === cls) { found = true; continue; }
+    if (found) pct += NATIONAL[order[i]];
+  }
+  return pct.toFixed(1);
+}
+
+function getNextClass(cls) {
+  const order = ['A','B1','B2','C1','C2','DE'];
+  const idx = order.indexOf(cls);
+  return idx > 0 ? order[idx - 1] : null;
+}
+
+function getPtsToNext(cls, pts) {
+  const next = getNextClass(cls);
+  if (!next) return null;
+  const cut = CLASS_CUTS.find(c => c.cls === next);
+  return cut ? cut.min - pts : null;
+}
+
+// ══════════════════════════════════════════
+// RENDER RESULT
+// ══════════════════════════════════════════
+function showResult() {
+  const pts = calcPoints();
+  const cls = getClass(pts);
+  const color = CLASS_COLOR[cls];
+  const ed = EDITORIAL[cls];
+  const state = answers.estado;
+  const regional = state ? getRegionalData(state) : null;
+  const income = answers.renda || 0;
+  const pctBelow = getPercentBelow(cls);
+  const pctInClass = NATIONAL[cls];
+  const nextCls = getNextClass(cls);
+  const ptsToNext = getPtsToNext(cls, pts);
+  const classes = ['A','B1','B2','C1','C2','DE'];
+
+  const clsEmoji = { A:'👑', B1:'⭐', B2:'🌟', C1:'🟢', C2:'🟡', DE:'🔵' };
+
+  let html = ``;
+
+  // ── Hero
+  html += `
+    <div class="result-hero fade-up" style="--cls-color:${color}">
+      <style>#result .result-hero::before { background: ${color}; }</style>
+      <div class="result-brand">🇧🇷 SEU LUGAR NO BRASIL</div>
+      <div class="class-badge" style="background:${color};color:#0D0F1A;box-shadow:0 0 40px ${color}40">
+        ${cls}
+      </div>
+      <div class="class-name" style="color:${color}">${cls === 'DE' ? 'Classe D/E' : 'Classe ' + cls} ${clsEmoji[cls]}</div>
+      <div class="class-desc">${ed.desc}</div>
+      <div class="score-row">
+        <span class="score-pts">${pts}</span>
+        <span class="score-max">/ 100 pontos</span>
+      </div>
+      ${ptsToNext ? `<div class="next-class-hint">✦ Faltam ${ptsToNext} pontos para a Classe ${nextCls}</div>` : '<div class="next-class-hint">✦ Você está no topo da pirâmide</div>'}
+    </div>
+  `;
+
+  // ── Stats grid
+  html += `
+    <div class="stats-grid fade-up-1">
+      <div class="stat-card">
+        <div class="stat-value" style="color:${color}">${pctBelow}%</div>
+        <div class="stat-label">dos brasileiros estão abaixo da sua classe</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:${color}">${pctInClass}%</div>
+        <div class="stat-label">das famílias brasileiras estão na sua classe</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:${color}">${pts}</div>
+        <div class="stat-label">pontos ABEP 2026 obtidos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color:var(--muted); font-size:1.2rem">R$ ${INCOME_AVG[cls].toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+        <div class="stat-label">renda média mensal da sua classe</div>
+      </div>
+    </div>
+  `;
+
+  // ── Pyramid
+  html += `
+    <div class="pyramid-card fade-up-2">
+      <div class="card-section-title">Pirâmide social — Brasil</div>
+  `;
+  classes.forEach(c => {
+    const isMe = c === cls;
+    const pct = NATIONAL[c];
+    const w = Math.max(pct, 2);
+    html += `
+      <div class="pyramid-bar-row ${isMe ? 'current' : ''}">
+        <div class="pyramid-label" style="color:${CLASS_COLOR[c]}">${c}</div>
+        <div class="pyramid-bar-wrap">
+          <div class="pyramid-bar-fill" data-width="${w}" style="background:${CLASS_COLOR[c]}">
+            ${isMe ? `<span>Você</span>` : ''}
+          </div>
+        </div>
+        <div class="pyramid-pct">${pct}%${isMe ? `<span class="you-tag">você</span>` : ''}</div>
+      </div>
+    `;
+  });
+  html += `</div>`;
+
+  // ── Regional
+  if (regional) {
+    html += `
+      <div class="regional-card fade-up-2">
+        <div class="card-section-title">${regional.type === 'RM' ? 'Região Metropolitana' : 'Macrorregião'}</div>
+        <div class="regional-name">${regional.name}</div>
+        <div class="regional-sub">Distribuição de classes na sua região</div>
+    `;
+    classes.forEach(c => {
+      const isMe = c === cls;
+      const pct = regional.data[c];
+      html += `
+        <div class="regional-class-row ${isMe ? 'current-class' : ''}">
+          <span style="color:${CLASS_COLOR[c]}">${c === 'DE' ? 'D/E' : 'Classe ' + c}</span>
+          <span>${pct}%${isMe ? ' ← você' : ''}</span>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  }
+
+  // ── Divergence (income)
+  if (income > 0) {
+    const avg = INCOME_AVG[cls];
+    const ratio = income / avg;
+    let divBg, divTitle, divText;
+    if (ratio > 1.5) {
+      divBg = 'rgba(0,196,140,0.12)'; 
+      divTitle = '📈 Sua renda está acima da média da sua classe';
+      divText = `A renda média da Classe ${cls} é R$ ${avg.toLocaleString('pt-BR',{minimumFractionDigits:2})}. A sua informada (R$ ${income.toLocaleString('pt-BR',{minimumFractionDigits:2})}) é superior. Isso pode indicar que sua pontuação ABEP ainda não reflete totalmente seu padrão de vida — ou que você tem margem maior para avançar de classe com pequenas aquisições.`;
+    } else if (ratio < 0.6) {
+      divBg = 'rgba(239,154,154,0.12)';
+      divTitle = '📉 Sua renda está abaixo da média da sua classe';
+      divText = `A renda média da Classe ${cls} é R$ ${avg.toLocaleString('pt-BR',{minimumFractionDigits:2})}. A sua (R$ ${income.toLocaleString('pt-BR',{minimumFractionDigits:2})}) está abaixo. Isso é comum: a classificação ABEP considera bens duráveis acumulados ao longo do tempo, não só a renda atual.`;
+    } else {
+      divBg = 'rgba(79,195,247,0.1)';
+      divTitle = '✓ Sua renda está alinhada com a sua classe';
+      divText = `A renda média da Classe ${cls} é R$ ${avg.toLocaleString('pt-BR',{minimumFractionDigits:2})}. A sua (R$ ${income.toLocaleString('pt-BR',{minimumFractionDigits:2})}) está dentro da faixa esperada para essa classificação.`;
+    }
+    html += `
+      <div class="divergence-card show" style="background:${divBg};border:1px solid rgba(255,255,255,0.1)">
+        <div class="divergence-title">${divTitle}</div>
+        <div class="divergence-text">${divText}</div>
+      </div>
+    `;
+  }
+
+  // ── Insight + next steps
+  html += `
+    <div class="insight-card fade-up-3">
+      <div class="card-section-title">O que isso significa</div>
+      <div class="insight-text">${ed.insight}</div>
+      <div class="next-steps-title">Próximos passos sugeridos</div>
+      ${ed.steps.map(s => `<div class="step-item"><div class="step-dot"></div><span>${s}</span></div>`).join('')}
+    </div>
+  `;
+
+  // ── Actions
+  html += `
+    <div class="actions-row fade-up-3">
+      <button class="btn-share" onclick="shareResult('${cls}', ${pts})">📤 Compartilhar resultado</button>
+      <button class="btn-retry" onclick="startQuiz()">↺ Refazer</button>
+    </div>
+    <div class="attribution">
+      Calculadora criada por <a href="https://instagram.com/julianorosa.dev" target="_blank">@julianorosa.dev</a>
+      &nbsp;·&nbsp;
+      <a href="https://github.com/jcrjuliano" target="_blank">GitHub</a>
+      &nbsp;·&nbsp;
+      Dados: <a href="https://www.abep.org/criterio-brasil" target="_blank">ABEP 2026</a>
+    </div>
+  `;
+
+  document.getElementById('result-content').innerHTML = html;
+  showScreen('result');
+
+  // Animate bars after render
+  setTimeout(() => {
+    document.querySelectorAll('.pyramid-bar-fill[data-width]').forEach(el => {
+      el.style.width = el.dataset.width + '%';
+    });
+  }, 200);
+}
+
+// ══════════════════════════════════════════
+// SHARE CARD
+// ══════════════════════════════════════════
+function shareResult(cls, pts) {
+  const canvas = document.createElement('canvas');
+  const DPR = Math.min(window.devicePixelRatio || 2, 3);
+  const W = 390, H = 690;
+  canvas.width  = W * DPR;
+  canvas.height = H * DPR;
+  canvas.style.width  = W + 'px';
+  canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(DPR, DPR);
+
+  const color     = CLASS_COLOR[cls];
+  const clsName   = cls === 'DE' ? 'D/E' : cls;
+  const fullName  = cls === 'DE' ? 'Classe D/E' : 'Classe ' + cls;
+  const pctBelow  = getPercentBelow(cls);
+  const pctClass  = NATIONAL[cls];
+  const ed        = EDITORIAL[cls];
+  const state     = answers.estado;
+  const stateName = state ? (STATES.find(s => s[0] === state)?.[1] || '') : '';
+  const clsEmoji  = { A:'👑', B1:'⭐', B2:'🌟', C1:'🟢', C2:'🟡', DE:'🔵' };
+  const classes   = ['A','B1','B2','C1','C2','DE'];
+
+  // ── Background
+  ctx.fillStyle = '#0D0F1A';
+  ctx.fillRect(0, 0, W, H);
+
+  // Glow behind badge
+  const grd = ctx.createRadialGradient(W/2, 160, 0, W/2, 160, 180);
+  grd.addColorStop(0, color + '28');
+  grd.addColorStop(1, 'transparent');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, W, H);
+
+  // ── Top label
+  ctx.font = '600 11px DM Sans, sans-serif';
+  ctx.fillStyle = 'rgba(240,242,255,0.4)';
+  ctx.letterSpacing = '2px';
+  ctx.textAlign = 'center';
+  ctx.fillText('🇧🇷  SEU LUGAR NO BRASIL', W/2, 44);
+  ctx.letterSpacing = '0px';
+
+  // ── Badge circle
+  const bx = W/2, by = 122, br = 52;
+  ctx.beginPath();
+  ctx.arc(bx, by, br, 0, Math.PI*2);
+  ctx.fillStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 30;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  ctx.font = 'bold 36px "Playfair Display", serif';
+  ctx.fillStyle = '#0D0F1A';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(clsName, bx, by + 1);
+  ctx.textBaseline = 'alphabetic';
+
+  // ── Class name
+  ctx.font = 'bold 28px "Playfair Display", serif';
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.fillText(fullName + ' ' + (clsEmoji[cls]||''), W/2, 210);
+
+  // ── Desc
+  ctx.font = '400 13px "DM Sans", sans-serif';
+  ctx.fillStyle = 'rgba(240,242,255,0.6)';
+  ctx.fillText(ed.desc, W/2, 232);
+
+  // ── Score pill
+  const pillY = 258, pillH = 36, pillW = 160;
+  roundRect(ctx, W/2 - pillW/2, pillY, pillW, pillH, 18);
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  ctx.fill();
+  ctx.font = '600 14px "DM Sans", sans-serif';
+  ctx.fillStyle = 'rgba(240,242,255,0.9)';
+  ctx.fillText(`${pts} / 100 pontos ABEP`, W/2, pillY + 23);
+
+  // ── Divider
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(24, 312); ctx.lineTo(W - 24, 312);
+  ctx.stroke();
+
+  // ── Stats row (2 cards)
+  const statCards = [
+    { val: pctBelow + '%', label: 'dos brasileiros\nabaixo de você' },
+    { val: pctClass + '%', label: 'das famílias\nna sua classe' }
+  ];
+  const cardW = (W - 24*2 - 12) / 2;
+  statCards.forEach((sc, i) => {
+    const cx = 24 + i * (cardW + 12);
+    const cy = 324;
+    roundRect(ctx, cx, cy, cardW, 82, 14);
+    ctx.fillStyle = '#151828';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.font = 'bold 26px "Playfair Display", serif';
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.fillText(sc.val, cx + cardW/2, cy + 34);
+
+    ctx.font = '400 11px "DM Sans", sans-serif';
+    ctx.fillStyle = 'rgba(240,242,255,0.5)';
+    const lines = sc.label.split('\n');
+    lines.forEach((l, li) => ctx.fillText(l, cx + cardW/2, cy + 50 + li*14));
+  });
+
+  // ── Pyramid bars
+  const pyY = 426, pyLabelX = 24, pyBarX = 56, pyBarW = W - 56 - 24 - 46, pyPctX = W - 24;
+  ctx.font = '500 11px "DM Sans", sans-serif';
+  ctx.fillStyle = 'rgba(240,242,255,0.4)';
+  ctx.textAlign = 'left';
+  ctx.fillText('PIRÂMIDE SOCIAL — BRASIL', 24, pyY - 12);
+
+  classes.forEach((c, i) => {
+    const rowY = pyY + i * 30;
+    const isMe = c === cls;
+    const pct  = NATIONAL[c];
+    const barW = Math.max((pct / 50) * pyBarW, 6);
+
+    // label
+    ctx.font = isMe ? '700 12px "DM Sans", sans-serif' : '500 11px "DM Sans", sans-serif';
+    ctx.fillStyle = CLASS_COLOR[c];
+    ctx.textAlign = 'left';
+    ctx.fillText(c, pyLabelX, rowY + 13);
+
+    // bar bg
+    roundRect(ctx, pyBarX, rowY, pyBarW, 20, 4);
+    ctx.fillStyle = 'rgba(255,255,255,0.05)';
+    ctx.fill();
+
+    // bar fill
+    roundRect(ctx, pyBarX, rowY, barW, 20, 4);
+    ctx.fillStyle = CLASS_COLOR[c] + (isMe ? 'FF' : '99');
+    ctx.fill();
+
+    if (isMe) {
+      ctx.strokeStyle = '#FFD23F';
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, pyBarX, rowY, pyBarW, 20, 4);
+      ctx.stroke();
+      ctx.font = '700 9px "DM Sans", sans-serif';
+      ctx.fillStyle = '#0D0F1A';
+      ctx.textAlign = 'left';
+      if (barW > 24) ctx.fillText('você', pyBarX + 6, rowY + 13);
+    }
+
+    // pct
+    ctx.font = isMe ? '600 11px "DM Sans", sans-serif' : '400 10px "DM Sans", sans-serif';
+    ctx.fillStyle = isMe ? 'rgba(240,242,255,0.9)' : 'rgba(240,242,255,0.5)';
+    ctx.textAlign = 'right';
+    ctx.fillText(pct + '%', pyPctX, rowY + 13);
+  });
+
+  // ── State tag
+  if (stateName) {
+    const tagY = H - 74;
+    ctx.font = '400 12px "DM Sans", sans-serif';
+    ctx.fillStyle = 'rgba(240,242,255,0.35)';
+    ctx.textAlign = 'center';
+    ctx.fillText('📍 ' + stateName, W/2, tagY);
+  }
+
+  // ── Footer
+  ctx.font = '500 11px "DM Sans", sans-serif';
+  ctx.fillStyle = 'rgba(240,242,255,0.25)';
+  ctx.textAlign = 'center';
+  ctx.fillText('@julianorosa.dev  ·  jcrjuliano.github.io/seu-lugar-no-brasil', W/2, H - 20);
+
+  // Show modal
+  showShareModal(canvas);
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+}
+
+function showShareModal(canvas) {
+  // Remove existing modal
+  document.getElementById('share-modal')?.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'share-modal';
+  modal.innerHTML = `
+    <div id="share-backdrop"></div>
+    <div id="share-panel">
+      <div id="share-panel-header">
+        <span>Seu resultado</span>
+        <button onclick="document.getElementById('share-modal').remove()">✕</button>
+      </div>
+      <div id="share-canvas-wrap"></div>
+      <div id="share-actions">
+        <button id="btn-dl" onclick="downloadCard()">⬇ Salvar imagem</button>
+        <button id="btn-ig" onclick="shareNative()">📤 Compartilhar</button>
+      </div>
+      <div id="share-tip">Salve a imagem e compartilhe nos seus stories 📸</div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  document.getElementById('share-canvas-wrap').appendChild(canvas);
+  window._shareCanvas = canvas;
+
+  // close on backdrop
+  document.getElementById('share-backdrop').onclick = () => modal.remove();
+}
+
+function downloadCard() {
+  const a = document.createElement('a');
+  a.download = 'meu-lugar-no-brasil.png';
+  a.href = window._shareCanvas.toDataURL('image/png');
+  a.click();
+  showToast('✓ Imagem salva!');
+}
+
+async function shareNative() {
+  try {
+    const blob = await new Promise(res => window._shareCanvas.toBlob(res, 'image/png'));
+    const file = new File([blob], 'meu-lugar-no-brasil.png', { type: 'image/png' });
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'Meu lugar no Brasil' });
+    } else {
+      downloadCard();
+    }
+  } catch(e) { downloadCard(); }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+
+<style>
+#share-modal {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+#share-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+}
+#share-panel {
+  position: relative; z-index: 1;
+  background: #151828;
+  border-radius: 24px 24px 0 0;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding: 16px 20px 36px;
+  width: 100%; max-width: 480px;
+  animation: fadeUp 0.3s ease;
+}
+#share-panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+  font-size: 15px; font-weight: 600; color: #F0F2FF;
+}
+#share-panel-header button {
+  background: rgba(255,255,255,0.08); border: none;
+  color: rgba(240,242,255,0.6); width: 30px; height: 30px;
+  border-radius: 50%; cursor: pointer; font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+}
+#share-canvas-wrap {
+  display: flex; justify-content: center;
+  margin-bottom: 16px;
+  border-radius: 16px; overflow: hidden;
+}
+#share-canvas-wrap canvas {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 55dvh;
+  object-fit: contain;
+  border-radius: 16px;
+}
+#share-actions {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin-bottom: 10px;
+}
+#btn-dl {
+  padding: 13px; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: transparent; color: #F0F2FF;
+  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+  cursor: pointer;
+}
+#btn-ig {
+  padding: 13px; border-radius: 12px;
+  border: none; background: #00C48C;
+  color: #0D0F1A; font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+}
+#share-tip {
+  text-align: center; font-size: 12px;
+  color: rgba(240,242,255,0.3);
+}
+</style>
+
