@@ -1270,7 +1270,7 @@ function getPercentBelow(cls) {
     if (order[i] === cls) { found = true; continue; }
     if (found) pct += NATIONAL[order[i]];
   }
-  return pct.toFixed(1);
+  return (100 - pct).toFixed(1);
 }
 
 function getNextClass(cls) {
@@ -1330,7 +1330,7 @@ function showResult() {
     <div class="stats-grid fade-up-1">
       <div class="stat-card">
         <div class="stat-value" style="color:${color}">${pctBelow}%</div>
-        <div class="stat-label">dos brasileiros estão acima da sua classe</div>
+        <div class="stat-label">dos brasileiros estão abaixo de você</div>
       </div>
       <div class="stat-card">
         <div class="stat-value" style="color:${color}">${pctInClass}%</div>
@@ -1769,4 +1769,3 @@ function showToast(msg) {
   color: rgba(240,242,255,0.3);
 }
 </style>
-
