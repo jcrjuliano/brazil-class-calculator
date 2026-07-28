@@ -150,8 +150,10 @@
     transition: opacity 0.2s;
   }
 
-  .card-main:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,196,140,0.2); }
-  .card-main:hover::before { opacity: 1; }
+  @media (hover: hover) and (pointer: fine) {
+    .card-main:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,196,140,0.2); }
+    .card-main:hover::before { opacity: 1; }
+  }
   .card-main:active { transform: translateY(0); }
 
   .card-icon { font-size: 32px; margin-bottom: 12px; display: block; }
@@ -186,7 +188,9 @@
     transition: background 0.2s, gap 0.2s;
   }
 
-  .card-main:hover .card-cta { background: #00e5a6; gap: 12px; }
+  @media (hover: hover) and (pointer: fine) {
+    .card-main:hover .card-cta { background: #00e5a6; gap: 12px; }
+  }
 
   .card-info {
     background: var(--card);
@@ -208,7 +212,9 @@
   }
 
   .home-footer a { color: var(--green); text-decoration: none; }
-  .home-footer a:hover { text-decoration: underline; }
+  @media (hover: hover) and (pointer: fine) {
+    .home-footer a:hover { text-decoration: underline; }
+  }
 
   /* ════════════════════════
      SCREEN 2 — QUIZ
@@ -247,7 +253,9 @@
     flex-shrink: 0;
   }
 
-  .btn-back:hover { background: var(--card); border-color: rgba(255,255,255,0.2); }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-back:hover { background: var(--card); border-color: rgba(255,255,255,0.2); }
+  }
 
   .quiz-title {
     flex: 1;
@@ -340,13 +348,17 @@
     overflow: hidden;
   }
 
-  .option-btn:hover { border-color: rgba(0,196,140,0.5); background: rgba(0,196,140,0.05); }
+  @media (hover: hover) and (pointer: fine) {
+    .option-btn:hover { border-color: rgba(0,196,140,0.5); background: rgba(0,196,140,0.05); }
+  }
 
   .option-btn.selected {
     background: rgba(0,196,140,0.15);
     border-color: var(--green);
     color: var(--green);
   }
+
+  .option-btn.locked { pointer-events: none; }
 
   .option-btn .opt-icon { font-size: 20px; display: block; margin-bottom: 6px; }
   .option-btn .opt-label { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; font-weight: 400; }
@@ -398,7 +410,9 @@
     margin-bottom: 12px;
     transition: background 0.2s;
   }
-  .btn-continue-income:hover { background: #00e5a6; }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-continue-income:hover { background: #00e5a6; }
+  }
 
   /* Income */
   .income-wrap { position: relative; margin-bottom: 20px; }
@@ -431,7 +445,9 @@
   .income-wrap input:focus { border-color: var(--green); }
   .income-skip { font-size: 13px; color: var(--muted); margin-top: 8px; }
   .income-skip a { color: var(--muted); cursor: pointer; text-decoration: underline; }
-  .income-skip a:hover { color: var(--text); }
+  @media (hover: hover) and (pointer: fine) {
+    .income-skip a:hover { color: var(--text); }
+  }
 
   /* Hint — inline, discrete */
   .hint-inline {
@@ -755,7 +771,9 @@
     transition: background 0.2s;
   }
 
-  .btn-share:hover { background: #00e5a6; }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-share:hover { background: #00e5a6; }
+  }
 
   .btn-retry {
     padding: 14px 20px;
@@ -771,7 +789,9 @@
     white-space: nowrap;
   }
 
-  .btn-retry:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-retry:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+  }
 
   /* Attribution */
   .attribution {
@@ -784,7 +804,9 @@
   }
 
   .attribution a { color: var(--green); text-decoration: none; }
-  .attribution a:hover { text-decoration: underline; }
+  @media (hover: hover) and (pointer: fine) {
+    .attribution a:hover { text-decoration: underline; }
+  }
 
   /* Copy toast */
   .toast {
@@ -1085,6 +1107,7 @@ const EDU_OPTIONS = [
 let step = 0;
 let answers = {};
 let hintOpen = false;
+let transitioning = false;
 
 // ══════════════════════════════════════════
 // NAVIGATION
@@ -1098,11 +1121,13 @@ function showScreen(id) {
 function startQuiz() {
   step = 0;
   answers = {};
+  transitioning = false;
   showScreen('quiz');
   renderStep();
 }
 
 function goBack() {
+  transitioning = false;
   if (step === 0) {
     showScreen('home');
   } else {
@@ -1134,6 +1159,7 @@ function nextStep() {
 // ══════════════════════════════════════════
 function renderStep() {
   hintOpen = false;
+  transitioning = false;
   const q = QUESTIONS[step];
 
   // Counter — only for "real" questions (num not null)
@@ -1172,7 +1198,7 @@ function renderStep() {
     const selected = answers[q.id] || '';
     html += `
       <div class="select-wrap">
-        <select id="state-select" onchange="answers['${q.id}']=this.value; this.classList.add('has-value'); setTimeout(()=>nextStep(),180);" class="${selected ? 'has-value' : ''}">
+        <select id="state-select" onchange="answers['${q.id}']=this.value; this.classList.add('has-value'); this.blur(); setTimeout(()=>nextStep(),180);" class="${selected ? 'has-value' : ''}">
           <option value="">Selecione seu estado...</option>
           ${STATES.map(([code, name]) => `<option value="${code}" ${selected === code ? 'selected' : ''}>${name}</option>`).join('')}
         </select>
@@ -1184,7 +1210,7 @@ function renderStep() {
     html += `<div class="options-grid cols-5">`;
     labels.forEach((lbl, i) => {
       const sel = answers[q.id] === i ? 'selected' : '';
-      html += `<button class="option-btn ${sel}" onclick="selectAnswer('${q.id}',${i})">
+      html += `<button class="option-btn ${sel}" onclick="selectAnswer('${q.id}',${i},this)">
         <span class="opt-icon">${icons[i]}</span>${lbl}
       </button>`;
     });
@@ -1193,7 +1219,7 @@ function renderStep() {
     html += `<div class="options-grid cols-2">`;
     [['Sim','✅',1],['Não','❌',0]].forEach(([lbl,icon,val]) => {
       const sel = answers[q.id] === val ? 'selected' : '';
-      html += `<button class="option-btn ${sel}" onclick="selectAnswer('${q.id}',${val})">
+      html += `<button class="option-btn ${sel}" onclick="selectAnswer('${q.id}',${val},this)">
         <span class="opt-icon">${icon}</span>${lbl}
       </button>`;
     });
@@ -1202,7 +1228,7 @@ function renderStep() {
     html += `<div class="options-grid">`;
     EDU_OPTIONS.forEach((lbl, i) => {
       const sel = answers[q.id] === i ? 'selected' : '';
-      html += `<button class="option-btn ${sel}" style="text-align:left;padding:14px 16px;" onclick="selectAnswer('${q.id}',${i})">${lbl}</button>`;
+      html += `<button class="option-btn ${sel}" style="text-align:left;padding:14px 16px;" onclick="selectAnswer('${q.id}',${i},this)">${lbl}</button>`;
     });
     html += `</div>`;
   } else if (q.type === 'income') {
@@ -1224,9 +1250,26 @@ function renderStep() {
   container.innerHTML = html;
 }
 
-function selectAnswer(id, val) {
+function selectAnswer(id, val, btnEl) {
+  // Guard against double-taps / accidental re-selection on the next screen
+  if (transitioning) return;
+  transitioning = true;
+
+  // Immediate visual feedback: mark this button, unmark its siblings
+  if (btnEl) {
+    const grid = btnEl.parentElement;
+    if (grid) {
+      grid.querySelectorAll('.option-btn').forEach(b => {
+        b.classList.remove('selected');
+        b.classList.add('locked');
+      });
+    }
+    btnEl.classList.add('selected');
+    // Remove focus so mobile browsers don't keep a lingering :focus/:hover look
+    btnEl.blur();
+  }
+
   answers[id] = val;
-  // Small delay for the selected state to be visible before advancing
   setTimeout(() => nextStep(), 180);
 }
 
@@ -1262,15 +1305,14 @@ function getRegionalData(state) {
   return { name: macro, data: MACROREGION[macro], type: 'Macrorregião' };
 }
 
-function getPercentBelow(cls) {
+// Percentage of the population that is in your class or a better one
+// (i.e. the "top X%" you belong to — smaller is more exclusive).
+function getTopPercent(cls) {
   const order = ['A','B1','B2','C1','C2','DE'];
-  let pct = 0;
-  let found = false;
-  for (let i = order.length - 1; i >= 0; i--) {
-    if (order[i] === cls) { found = true; continue; }
-    if (found) pct += NATIONAL[order[i]];
-  }
-  return (100 - pct).toFixed(1);
+  const idx = order.indexOf(cls);
+  let sum = 0;
+  for (let i = 0; i <= idx; i++) sum += NATIONAL[order[i]];
+  return sum.toFixed(1);
 }
 
 function getNextClass(cls) {
@@ -1297,7 +1339,7 @@ function showResult() {
   const state = answers.estado;
   const regional = state ? getRegionalData(state) : null;
   const income = answers.renda || 0;
-  const pctBelow = getPercentBelow(cls);
+  const topPercent = getTopPercent(cls);
   const pctInClass = NATIONAL[cls];
   const nextCls = getNextClass(cls);
   const ptsToNext = getPtsToNext(cls, pts);
@@ -1329,8 +1371,8 @@ function showResult() {
   html += `
     <div class="stats-grid fade-up-1">
       <div class="stat-card">
-        <div class="stat-value" style="color:${color}">${pctBelow}%</div>
-        <div class="stat-label">dos brasileiros estão abaixo de você</div>
+        <div class="stat-value" style="color:${color}">Top ${topPercent}%</div>
+        <div class="stat-label">você está entre os brasileiros com melhor colocação</div>
       </div>
       <div class="stat-card">
         <div class="stat-value" style="color:${color}">${pctInClass}%</div>
@@ -1470,7 +1512,7 @@ function shareResult(cls, pts) {
   const color     = CLASS_COLOR[cls];
   const clsName   = cls === 'DE' ? 'D/E' : cls;
   const fullName  = cls === 'DE' ? 'Classe D/E' : 'Classe ' + cls;
-  const pctBelow  = getPercentBelow(cls);
+  const topPercent = getTopPercent(cls);
   const pctClass  = NATIONAL[cls];
   const ed        = EDITORIAL[cls];
   const state     = answers.estado;
@@ -1543,7 +1585,7 @@ function shareResult(cls, pts) {
 
   // ── Stats row (2 cards)
   const statCards = [
-    { val: pctBelow + '%', label: 'dos brasileiros\nabaixo de você' },
+    { val: 'Top ' + topPercent + '%', label: 'melhor colocação\nno Brasil' },
     { val: pctClass + '%', label: 'das famílias\nna sua classe' }
   ];
   const cardW = (W - 24*2 - 12) / 2;
